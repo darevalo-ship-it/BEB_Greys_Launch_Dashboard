@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BEB Hoda &amp; Mila — Launch Performance Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+ --black:#1A1A1A; --gold:#C4A882; --gold-lt:#EDE3D6; --rose:#C97D73; --rose-lt:#F5EAE8;
+ --cream:#FAF8F6; --cream2:#F2EDE7; --gray:#8A8481; --green:#4A7C59; --orange:#C07840; --red:#B84040;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;background:var(--cream);color:var(--black);line-height:1.45}
+.header{background:var(--black);padding:22px 32px;border-bottom:3px solid var(--gold)}
+.header h1{color:var(--gold);font-size:24px;font-weight:700;letter-spacing:.3px}
+.header h1 .em{color:#fff;font-weight:400}
+.header .meta{color:#cfc7bb;font-size:12.5px;margin-top:6px}
+.header .meta b{color:var(--gold)}
+.tabbar{display:flex;gap:0;background:#fff;border-bottom:1px solid var(--cream2);padding:0 24px;position:sticky;top:0;z-index:20;box-shadow:0 1px 4px rgba(26,26,26,.04)}
+.tab{padding:15px 22px;font-size:14px;font-weight:600;color:var(--gray);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:.15s}
+.tab:hover{color:var(--black)}
+.tab.active{color:var(--black);border-bottom-color:var(--gold)}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 32px 60px}
+.panel{display:none;animation:fade .25s}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.sec{background:var(--cream2);border-radius:8px;padding:11px 16px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--black);margin:26px 0 14px}
+.sec:first-child{margin-top:6px}
+.grid{display:grid;gap:14px;margin-bottom:6px}
+.g5{grid-template-columns:repeat(5,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+.card{background:#fff;border:1px solid var(--cream2);border-radius:12px;padding:18px}
+.kpi h4{font-size:11px;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-bottom:7px}
+.kpi .v{font-size:26px;font-weight:700;color:var(--black);line-height:1.1}
+.kpi .s{font-size:12px;color:var(--gray);margin-top:5px}
+.kpi.accent{border-left:4px solid var(--gold)}
+.badge{display:inline-block;padding:3px 11px;border-radius:20px;font-size:12px;font-weight:700;color:#fff}
+.badge-green{background:var(--green)} .badge-orange{background:var(--orange)} .badge-red{background:var(--red)}
+.badge-na{background:var(--gray)}
+.alert{border-radius:12px;padding:16px 18px;margin-bottom:12px;border:1px solid var(--cream2);display:flex;gap:14px;align-items:flex-start}
+.alert .dot{width:12px;height:12px;border-radius:50%;margin-top:5px;flex:0 0 auto}
+.alert.green{background:#f0f5f1;border-color:#d8e6dc}.alert.green .dot{background:var(--green)}
+.alert.orange{background:#fbf2ea;border-color:#f0ddc9}.alert.orange .dot{background:var(--orange)}
+.alert.red{background:#f9ecec;border-color:#f0d4d4}.alert.red .dot{background:var(--red)}
+.alert .at{font-weight:700;font-size:14px;margin-bottom:3px}
+.alert .ax{font-size:13px;color:#4a4540}
+.alert .ax b{color:var(--black)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--cream2)}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--gray);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.4px;background:var(--cream)}
+tbody tr:hover{background:var(--rose-lt)}
+tfoot td{font-weight:700;border-top:2px solid var(--gold);background:var(--cream)}
+.chartbox{position:relative;height:320px}
+.chartbox.sm{height:150px}
+.note{font-size:11.5px;color:var(--gray);margin-top:9px;font-style:italic}
+.banner{background:linear-gradient(135deg,var(--black),#2c2926);border-radius:14px;padding:22px 26px;color:#fff;margin-bottom:18px}
+.banner .lab{color:var(--gold);font-size:12px;text-transform:uppercase;letter-spacing:.7px;font-weight:700}
+.banner .big{font-size:30px;font-weight:700;margin:6px 0}
+.banner .sub{font-size:13px;color:#d7cfc4}
+.bar{height:16px;background:#3a3631;border-radius:10px;overflow:hidden;margin:14px 0 8px}
+.bar>div{height:100%;background:linear-gradient(90deg,var(--gold),var(--rose));border-radius:10px}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:12px;background:var(--gold-lt);color:#6b5a3c;margin-left:8px}
+.up{color:var(--green);font-weight:700}.down{color:var(--red);font-weight:700}
+.partial{color:var(--orange);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:4px 0 0;font-size:12px;color:#4a4540}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+@media(max-width:900px){.g5,.g4{grid-template-columns:repeat(2,1fr)}.g3,.g2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>Brilliant Eye Brightener™ <span class="em">— Hoda &amp; Mila Collection</span></h1>
+  <div class="meta">Launch Performance Dashboard &nbsp;·&nbsp; Launch date <b>June 17, 2026</b> &nbsp;·&nbsp; Actuals through <b>June 18, 2026</b> (Jun 19 excluded) &nbsp;·&nbsp; <span class="pill" style="background:#3a3631;color:var(--gold)">DRAFT — internal</span></div>
+</div>
+<div class="tabbar">
+  <div class="tab active" data-t="hl">⚡ Highlights &amp; Alerts</div>
+  <div class="tab" data-t="lp">Launch Performance</div>
+  <div class="tab" data-t="eye">Eye Category Insights</div>
+</div>
+<div class="wrap">
+
+<!-- ============ TAB 1: HIGHLIGHTS & ALERTS ============ -->
+<div class="panel active" id="hl">
+  <div class="sec">Launch Snapshot — Hoda &amp; Mila (US store)</div>
+  <div class="grid g5" id="hlKpis"></div>
+
+  <div class="sec">Launch SKU Alerts — % to Plan</div>
+  <div id="skuAlerts"></div>
+
+  <div class="grid g2" style="margin-top:6px">
+    <div class="card">
+      <h4 style="font-size:13px;font-weight:700;margin-bottom:10px">Launch Highlights</h4>
+      <div id="launchHi"></div>
+    </div>
+    <div class="card">
+      <h4 style="font-size:13px;font-weight:700;margin-bottom:10px">Daily Units — Launch Sparkline</h4>
+      <div class="chartbox sm"><canvas id="sparkUnits"></canvas></div>
+      <div class="note" id="sparkNote"></div>
+    </div>
+  </div>
+
+  <div class="sec">Eye Category Alerts &amp; Highlights (US + CA)</div>
+  <div id="eyeAlerts"></div>
+  <div class="card" style="margin-top:6px">
+    <h4 style="font-size:13px;font-weight:700;margin-bottom:4px">Week-over-Week by Eye Franchise — Net Sales</h4>
+    <div class="note" style="margin-top:0;margin-bottom:8px">Week of Jun 16 (Jun 15–18, <span class="partial">partial</span>) vs Week of Jun 9 (Jun 8–14, complete)</div>
+    <table id="wowTable"></table>
+    <div class="note">Source: Snowflake ORDER_LINE_REVENUE × SKU_ATTRIBUTES. US + CA Shopify stores; net sales; Amazon excluded. Current week is partial — declines reflect incomplete data, not demand.</div>
+  </div>
+</div>
+
+<!-- ============ TAB 2: LAUNCH PERFORMANCE ============ -->
+<div class="panel" id="lp">
+  <div class="sec">Launch KPIs — Hoda &amp; Mila (US store, Jun 17–18)</div>
+  <div class="grid g4" id="lpKpis"></div>
+
+  <div class="grid g2" style="margin-top:6px">
+    <div class="card">
+      <h4 style="font-size:13px;font-weight:700;margin-bottom:10px">Daily Units — Actual vs Plan</h4>
+      <div class="chartbox"><canvas id="actVsPlan"></canvas></div>
+    </div>
+    <div class="card">
+      <h4 style="font-size:13px;font-weight:700;margin-bottom:10px">Daily Units — Stacked by SKU</h4>
+      <div class="chartbox"><canvas id="stackSku"></canvas></div>
+    </div>
+  </div>
+
+  <div class="sec">Cumulative SKU Summary (Jun 17–18)</div>
+  <div class="card">
+    <table id="cumTable"></table>
+    <div class="note" id="footLaunch"></div>
+  </div>
+
+  <div class="sec">Full Daily Breakdown</div>
+  <div class="card">
+    <table id="dailyTable"></table>
+    <div class="note" id="footLaunch2"></div>
+  </div>
+</div>
+
+<!-- ============ TAB 3: EYE CATEGORY INSIGHTS ============ -->
+<div class="panel" id="eye">
+  <div class="banner" id="eoyBanner"></div>
+
+  <div class="sec">Monthly Net Sales by Eye Franchise (Jan–Jun 2026)</div>
+  <div class="card">
+    <div class="chartbox"><canvas id="monthStack"></canvas></div>
+    <div class="legend" id="frLegend"></div>
+    <div class="note">June 2026 is partial (Jun 1–18; data through ~3 AM Jun 18).</div>
+  </div>
+
+  <div class="sec">Weekly Net Sales — Last 10 Weeks (total eye category)</div>
+  <div class="card">
+    <div class="chartbox"><canvas id="weekLine"></canvas></div>
+    <div class="note">Weeks start Monday. Final point (wk of Jun 15) is partial.</div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h4 style="font-size:13px;font-weight:700;margin-bottom:8px">Week-over-Week — Net Sales</h4>
+      <table id="wowTable2"></table>
+      <div class="note">Wk of Jun 16 (partial) vs Wk of Jun 9.</div>
+    </div>
+    <div class="card">
+      <h4 style="font-size:13px;font-weight:700;margin-bottom:8px">Month-over-Month — May vs April</h4>
+      <table id="momTable"></table>
+      <div class="note">Complete months — like-for-like comparison.</div>
+    </div>
+  </div>
+
+  <div class="sec">Full Monthly Breakdown — Net Sales</div>
+  <div class="card">
+    <table id="monthTable"></table>
+    <div class="note">Source: Snowflake ORDER_LINE_REVENUE × SKU_ATTRIBUTES. US + CA Shopify stores; net sales; Amazon excluded. Jun 2026 partial (Jun 1–18). MoM % vs prior month.</div>
+  </div>
+</div>
+
+</div>
+<script>
+const DATA = {"launch":{"skus":[{"sku":"TVG6640","shade":"Hoda","desc":"Slate Grey Matte","act":{"2026-06-17":{"u":487,"n":11298.0174,"o":469},"2026-06-18":{"u":6,"n":139.0753,"o":6}},"plan":{"2026-06-17":194,"2026-06-18":213}},{"sku":"TVG4770","shade":"Mila","desc":"Slate Grey Metallic","act":{"2026-06-17":{"u":698,"n":16192.8398,"o":625},"2026-06-18":{"u":9,"n":199.9063,"o":9}},"plan":{"2026-06-17":223,"2026-06-18":271}}],"days":["2026-06-17","2026-06-18"],"day_tot":{"2026-06-17":{"u":1185,"n":27490.8572,"o":872},"2026-06-18":{"u":15,"n":338.9816,"o":13}},"tot":{"u":1200,"n":27829.8388,"o":885},"plan_tot":901,"plan_d1":417,"d1_act_u":1185},"eye":{"FR":["Brilliant Eye Brightener","Eyeliner","Brow","Eye Primer","Under-Eye Brightener","Eyeshadow & Tools","Eye Skincare"],"months":["2026-01","2026-02","2026-03","2026-04","2026-05","2026-06"],"monthly":{"2026-01":{"Brilliant Eye Brightener":3512889.88,"Eyeliner":1753246.44,"Brow":1765525.34,"Eye Primer":213007.0,"Under-Eye Brightener":401545.69,"Eyeshadow & Tools":54048.66,"Eye Skincare":903.82},"2026-02":{"Brilliant Eye Brightener":4083824.49,"Eyeliner":1704388.02,"Brow":1656546.55,"Eye Primer":202863.2,"Under-Eye Brightener":141912.94,"Eyeshadow & Tools":46329.22,"Eye Skincare":1116.16},"2026-03":{"Brilliant Eye Brightener":4481688.04,"Eyeliner":1775579.49,"Brow":1946389.72,"Eye Primer":201736.9,"Under-Eye Brightener":109625.96,"Eyeshadow & Tools":45944.99,"Eye Skincare":1029.03},"2026-04":{"Brilliant Eye Brightener":4183432.72,"Eyeliner":1692560.21,"Brow":1626655.14,"Eye Primer":227601.84,"Under-Eye Brightener":178468.01,"Eyeshadow & Tools":23480.39,"Eye Skincare":760.26},"2026-05":{"Brilliant Eye Brightener":3500924.54,"Eyeliner":1577498.46,"Brow":1603079.02,"Eye Primer":208553.51,"Under-Eye Brightener":153768.99,"Eyeshadow & Tools":31197.13,"Eye Skincare":1210.26},"2026-06":{"Brilliant Eye Brightener":1554031.9,"Eyeliner":849517.42,"Brow":789648.02,"Eye Primer":81183.44,"Under-Eye Brightener":87274.07,"Eyeshadow & Tools":13524.48,"Eye Skincare":369.36}},"mtot":{"2026-01":7701166.81,"2026-02":7836980.57,"2026-03":8561994.13,"2026-04":7932958.57,"2026-05":7076231.92,"2026-06":3375548.68},"weeks":["2025-12-29","2026-01-05","2026-01-12","2026-01-19","2026-01-26","2026-02-02","2026-02-09","2026-02-16","2026-02-23","2026-03-02","2026-03-09","2026-03-16","2026-03-23","2026-03-30","2026-04-06","2026-04-13","2026-04-20","2026-04-27","2026-05-04","2026-05-11","2026-05-18","2026-05-25","2026-06-01","2026-06-08","2026-06-15"],"weekly_total":{"2025-12-29":1279123.58,"2026-01-05":1554025.51,"2026-01-12":1848822.58,"2026-01-19":1644900.42,"2026-01-26":1850010.93,"2026-02-02":1592368.85,"2026-02-09":2086899.9,"2026-02-16":1948646.94,"2026-02-23":2245259.02,"2026-03-02":1727250.81,"2026-03-09":2099173.79,"2026-03-16":1609773.8,"2026-03-23":2175811.96,"2026-03-30":1581014.56,"2026-04-06":2194333.56,"2026-04-13":1641336.85,"2026-04-20":2078153.58,"2026-04-27":1540179.31,"2026-05-04":1824110.62,"2026-05-11":1290480.71,"2026-05-18":1832414.17,"2026-05-25":1465240.55,"2026-06-01":1243420.09,"2026-06-08":1545918.12,"2026-06-15":586210.47},"weekly":{"2025-12-29":{"Brilliant Eye Brightener":580130.38,"Eyeliner":284810.35,"Brow":259047.99,"Eye Primer":35709.48,"Under-Eye Brightener":109217.58,"Eyeshadow & Tools":9931.12,"Eye Skincare":276.67},"2026-01-05":{"Brilliant Eye Brightener":660560.77,"Eyeliner":350238.53,"Brow":404131.7,"Eye Primer":41493.41,"Under-Eye Brightener":85329.64,"Eyeshadow & Tools":12081.1,"Eye Skincare":190.36},"2026-01-12":{"Brilliant Eye Brightener":846921.91,"Eyeliner":392100.22,"Brow":458987.01,"Eye Primer":50964.15,"Under-Eye Brightener":85640.99,"Eyeshadow & Tools":14192.2,"Eye Skincare":16.1},"2026-01-19":{"Brilliant Eye Brightener":792038.13,"Eyeliner":383922.38,"Brow":338167.5,"Eye Primer":46934.6,"Under-Eye Brightener":73239.08,"Eyeshadow & Tools":10424.8,"Eye Skincare":173.94},"2026-01-26":{"Brilliant Eye Brightener":857546.88,"Eyeliner":454678.7,"Brow":411913.37,"Eye Primer":50433.16,"Under-Eye Brightener":65314.7,"Eyeshadow & Tools":9788.99,"Eye Skincare":335.13},"2026-02-02":{"Brilliant Eye Brightener":735124.71,"Eyeliner":381842.08,"Brow":366104.68,"Eye Primer":44048.49,"Under-Eye Brightener":55492.9,"Eyeshadow & Tools":9517.29,"Eye Skincare":238.71},"2026-02-09":{"Brilliant Eye Brightener":1158766.56,"Eyeliner":420103.39,"Brow":403667.95,"Eye Primer":53039.85,"Under-Eye Brightener":38791.68,"Eyeshadow & Tools":12285.24,"Eye Skincare":245.24},"2026-02-16":{"Brilliant Eye Brightener":1056802.47,"Eyeliner":422731.64,"Brow":396999.0,"Eye Primer":47058.41,"Under-Eye Brightener":12002.45,"Eyeshadow & Tools":12879.83,"Eye Skincare":173.14},"2026-02-23":{"Brilliant Eye Brightener":1180607.35,"Eyeliner":471832.43,"Brow":498005.46,"Eye Primer":58707.96,"Under-Eye Brightener":23587.31,"Eyeshadow & Tools":12047.95,"Eye Skincare":470.56},"2026-03-02":{"Brilliant Eye Brightener":950927.53,"Eyeliner":336987.27,"Brow":369841.41,"Eye Primer":42218.56,"Under-Eye Brightener":17526.49,"Eyeshadow & Tools":9544.66,"Eye Skincare":204.9},"2026-03-09":{"Brilliant Eye Brightener":1098398.55,"Eyeliner":430669.99,"Brow":482799.32,"Eye Primer":54370.9,"Under-Eye Brightener":20564.64,"Eyeshadow & Tools":11976.48,"Eye Skincare":393.91},"2026-03-16":{"Brilliant Eye Brightener":841735.67,"Eyeliner":358205.36,"Brow":350594.94,"Eye Primer":37530.13,"Under-Eye Brightener":12988.21,"Eyeshadow & Tools":8602.79,"Eye Skincare":116.7},"2026-03-23":{"Brilliant Eye Brightener":1101535.69,"Eyeliner":450434.24,"Brow":521306.44,"Eye Primer":43825.55,"Under-Eye Brightener":47646.62,"Eyeshadow & Tools":10849.78,"Eye Skincare":213.64},"2026-03-30":{"Brilliant Eye Brightener":790871.28,"Eyeliner":342639.4,"Brow":369500.54,"Eye Primer":38558.12,"Under-Eye Brightener":31060.06,"Eyeshadow & Tools":8338.98,"Eye Skincare":46.2},"2026-04-06":{"Brilliant Eye Brightener":1184516.53,"Eyeliner":471574.32,"Brow":420505.58,"Eye Primer":60359.94,"Under-Eye Brightener":49419.98,"Eyeshadow & Tools":7750.18,"Eye Skincare":207.02},"2026-04-13":{"Brilliant Eye Brightener":875182.25,"Eyeliner":360122.83,"Brow":322484.29,"Eye Primer":43737.88,"Under-Eye Brightener":36348.54,"Eyeshadow & Tools":3274.3,"Eye Skincare":186.77},"2026-04-20":{"Brilliant Eye Brightener":1101530.63,"Eyeliner":431350.16,"Brow":430129.4,"Eye Primer":64932.3,"Under-Eye Brightener":45486.9,"Eyeshadow & Tools":4490.96,"Eye Skincare":233.23},"2026-04-27":{"Brilliant Eye Brightener":788900.47,"Eyeliner":319667.8,"Brow":334117.21,"Eye Primer":55032.71,"Under-Eye Brightener":39098.63,"Eyeshadow & Tools":3275.45,"Eye Skincare":87.04},"2026-05-04":{"Brilliant Eye Brightener":901294.77,"Eyeliner":400177.5,"Brow":405324.01,"Eye Primer":58535.85,"Under-Eye Brightener":49662.37,"Eyeshadow & Tools":8897.9,"Eye Skincare":218.22},"2026-05-11":{"Brilliant Eye Brightener":626724.8,"Eyeliner":291827.09,"Brow":295388.99,"Eye Primer":34896.13,"Under-Eye Brightener":34956.53,"Eyeshadow & Tools":6542.2,"Eye Skincare":144.98},"2026-05-18":{"Brilliant Eye Brightener":918351.56,"Eyeliner":402700.02,"Brow":417712.91,"Eye Primer":51506.17,"Under-Eye Brightener":33338.72,"Eyeshadow & Tools":8263.57,"Eye Skincare":541.23},"2026-05-25":{"Brilliant Eye Brightener":714290.77,"Eyeliner":344656.94,"Brow":341466.11,"Eye Primer":39868.69,"Under-Eye Brightener":18607.6,"Eyeshadow & Tools":6044.6,"Eye Skincare":305.84},"2026-06-01":{"Brilliant Eye Brightener":582510.4,"Eyeliner":322388.0,"Brow":262227.65,"Eye Primer":33924.13,"Under-Eye Brightener":36497.35,"Eyeshadow & Tools":5748.66,"Eye Skincare":123.89},"2026-06-08":{"Brilliant Eye Brightener":682474.31,"Eyeliner":398450.26,"Brow":388137.83,"Eye Primer":33531.96,"Under-Eye Brightener":37913.84,"Eyeshadow & Tools":5191.97,"Eye Skincare":217.95},"2026-06-15":{"Brilliant Eye Brightener":289047.2,"Eyeliner":128679.15,"Brow":139282.54,"Eye Primer":13727.34,"Under-Eye Brightener":12862.88,"Eyeshadow & Tools":2583.85,"Eye Skincare":27.52}},"base_avg":7857061.54,"ytd":42484880.68,"goal":94284738.0,"wow_cur":"2026-06-15","wow_prev":"2026-06-08"}};
+const $=s=>document.querySelector(s);
+const usd=n=>'$'+Math.round(n).toLocaleString('en-US');
+const usdK=n=>n>=1e6?'$'+(n/1e6).toFixed(2)+'M':(n>=1e3?'$'+(n/1e3).toFixed(1)+'K':'$'+Math.round(n));
+const num=n=>Math.round(n).toLocaleString('en-US');
+const pct=n=>n.toFixed(1)+'%';
+function badge(actual,plan){
+  if(!plan) return '<span class="badge badge-na">—</span>';
+  const p=actual/plan*100;
+  const cls=p>=90?'badge-green':(p>=70?'badge-orange':'badge-red');
+  return '<span class="badge '+cls+'">'+p.toFixed(1)+'%</span>';
+}
+const C={black:'#1A1A1A',gold:'#C4A882',goldlt:'#EDE3D6',rose:'#C97D73',roselt:'#F5EAE8',
+  cream2:'#F2EDE7',gray:'#8A8481',green:'#4A7C59',orange:'#C07840',red:'#B84040'};
+const FR_COLORS={'Brilliant Eye Brightener':C.gold,'Eyeliner':C.rose,'Brow':C.green,
+  'Eye Primer':C.orange,'Under-Eye Brightener':C.gray,'Eyeshadow & Tools':C.black,'Eye Skincare':C.goldlt};
+const SKU_COLORS={'Hoda':C.gold,'Mila':C.rose};
+Chart.defaults.font.family='Helvetica Neue,Helvetica,Arial,sans-serif';
+Chart.defaults.color='#6b655f';
+
+const L=DATA.launch, E=DATA.eye;
+const dlabel=d=>({'2026-06-17':'Jun 17 (Day 1)','2026-06-18':'Jun 18 (Day 2)'}[d]||d);
+function skuCum(s){let u=0,n=0,p=0,o=0;for(const d of L.days){u+=s.act[d].u;n+=s.act[d].n;p+=s.plan[d];o+=s.act[d].o;}return{u,n,p,o};}
+
+/* ---------- TAB 1 ---------- */
+function renderHL(){
+  const pctPlan=L.tot.u/L.plan_tot*100;
+  const d1pct=L.d1_act_u/L.plan_d1*100;
+  const aov=L.tot.n/L.tot.o;
+  const kp=[
+    {h:'Launch Units',v:num(L.tot.u),s:'Hoda + Mila · Jun 17–18'},
+    {h:'Net Sales',v:usdK(L.tot.n),s:num(L.tot.o)+' orders'},
+    {h:'% to Plan (cum.)',v:pct(pctPlan),s:num(L.tot.u)+' vs '+num(L.plan_tot)+' plan'},
+    {h:'Day 1 vs Plan',v:pct(d1pct),s:num(L.d1_act_u)+' units on Jun 17'},
+    {h:'Avg / Order',v:'$'+aov.toFixed(2),s:(L.tot.u/L.tot.o).toFixed(2)+' units/order'},
+  ];
+  $('#hlKpis').innerHTML=kp.map(k=>`<div class="card kpi accent"><h4>${k.h}</h4><div class="v">${k.v}</div><div class="s">${k.s}</div></div>`).join('');
+
+  // SKU alerts
+  let html='';
+  for(const s of L.skus){
+    const c=skuCum(s); const p=c.u/c.p*100;
+    const lvl=p>=90?'green':(p>=70?'orange':'red');
+    let ctx;
+    if(p>=90) ctx=`<b>${s.shade}</b> is <b>ahead of plan</b> at ${pct(p)} (${num(c.u)} units vs ${num(c.p)} planned, ${usd(c.n)} net). Day 1 demand was the driver; Jun 18 is partial.`;
+    else if(p>=70) ctx=`<b>${s.shade}</b> is tracking near plan at ${pct(p)} (${num(c.u)} vs ${num(c.p)}). Watch next full day.`;
+    else ctx=`<b>${s.shade}</b> is <b>below plan</b> at ${pct(p)} (${num(c.u)} vs ${num(c.p)}).`;
+    html+=`<div class="alert ${lvl}"><div class="dot"></div><div style="flex:1"><div class="at">${s.shade} (${s.desc}) · ${s.sku} ${badge(c.u,c.p)}</div><div class="ax">${ctx}</div></div></div>`;
+  }
+  // combined
+  const lvlT=pctPlan>=90?'green':(pctPlan>=70?'orange':'red');
+  html+=`<div class="alert ${lvlT}"><div class="dot"></div><div style="flex:1"><div class="at">Collection total ${badge(L.tot.u,L.plan_tot)}</div><div class="ax">Combined <b>${num(L.tot.u)} units</b> vs <b>${num(L.plan_tot)}</b> planned for Jun 17–18. <b>Day 1 alone (${num(L.d1_act_u)} units) beat the full two-day plan by ${pct(d1pct- 100)} </b>. Jun 18 reflects only ~3 hours of orders, so cumulative % understates true pace.</div></div></div>`;
+  $('#skuAlerts').innerHTML=html;
+
+  // highlights list
+  const topSku=L.skus.slice().sort((a,b)=>skuCum(b).u-skuCum(a).u)[0];
+  const hi=[
+    `Strong launch: <b>${num(L.tot.u)} units</b> / <b>${usd(L.tot.n)}</b> net across ${num(L.tot.o)} orders.`,
+    `<b>${topSku.shade}</b> leads with ${num(skuCum(topSku).u)} units (${pct(skuCum(topSku).u/L.tot.u*100)} of collection).`,
+    `Day 1 (Jun 17) delivered <b>${num(L.d1_act_u)} units</b> — <b>${pct(L.d1_act_u/L.plan_d1*100)}</b> of the entire 2-day plan.`,
+    `Avg basket value <b>$${(L.tot.n/L.tot.o).toFixed(2)}</b> on these SKUs.`,
+  ];
+  $('#launchHi').innerHTML=hi.map(h=>`<div style="display:flex;gap:9px;padding:7px 0;border-bottom:1px solid ${C.cream2};font-size:13.5px"><span style="color:${C.gold};font-weight:700">◆</span><span>${h}</span></div>`).join('');
+
+  // sparkline
+  new Chart($('#sparkUnits'),{type:'line',data:{labels:L.days.map(dlabel),
+    datasets:[{data:L.days.map(d=>L.day_tot[d].u),borderColor:C.gold,backgroundColor:C.goldlt,
+      fill:true,tension:.3,pointRadius:5,pointBackgroundColor:C.rose,borderWidth:3}]},
+    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:C.cream2}},x:{grid:{display:false}}}}});
+  $('#sparkNote').textContent='Jun 18 (Day 2) is partial — warehouse data ends ~3 AM Jun 18.';
+
+  // eye alerts
+  const cur=E.weekly_total[E.wow_cur], prev=E.weekly_total[E.wow_prev];
+  const prog=E.ytd/E.goal*100;
+  const momPct=(E.mtot['2026-05']/E.mtot['2026-04']-1)*100;
+  let ea='';
+  ea+=`<div class="alert green"><div class="dot"></div><div style="flex:1"><div class="at">Eye category EOY pace — on track (computed baseline)</div><div class="ax">YTD net sales <b>${usdK(E.ytd)}</b> = <b>${pct(prog)}</b> of the ${usdK(E.goal)} baseline target (Mar–May run-rate × 12). Roughly half the year elapsed.</div></div></div>`;
+  ea+=`<div class="alert orange"><div class="dot"></div><div style="flex:1"><div class="at">Brilliant Eye Brightener — MoM softening</div><div class="ax">Total eye net sales fell <b>${pct(Math.abs(momPct))}</b> May vs April (${usdK(E.mtot['2026-05'])} vs ${usdK(E.mtot['2026-04'])}), led by BEB (${usdK(E.monthly['2026-05']['Brilliant Eye Brightener'])} vs ${usdK(E.monthly['2026-04']['Brilliant Eye Brightener'])}). The Hoda &amp; Mila launch is positioned to re-accelerate the franchise.</div></div></div>`;
+  $('#eyeAlerts').innerHTML=ea;
+
+  renderWoW('#wowTable');
+}
+
+function renderWoW(sel){
+  const cur=E.wow_cur, prev=E.wow_prev;
+  let rows='';
+  for(const fr of E.FR){
+    const c=E.weekly[cur][fr], p=E.weekly[prev][fr];
+    const ch=p?((c/p-1)*100):0;
+    const cls=ch>=0?'up':'down';
+    rows+=`<tr><td>${fr}</td><td>${usdK(c)}</td><td>${usdK(p)}</td><td class="${cls}">${ch>=0?'+':''}${ch.toFixed(1)}%</td></tr>`;
+  }
+  const tc=E.weekly_total[cur],tp=E.weekly_total[prev];
+  const tch=(tc/tp-1)*100;
+  document.querySelector(sel).innerHTML=
+    `<thead><tr><th>Eye Franchise</th><th>Wk of Jun 16*</th><th>Wk of Jun 9</th><th>WoW</th></tr></thead><tbody>${rows}</tbody>`+
+    `<tfoot><tr><td>Total Eye Category</td><td>${usdK(tc)}</td><td>${usdK(tp)}</td><td class="${tch>=0?'up':'down'}">${tch>=0?'+':''}${tch.toFixed(1)}%</td></tr></tfoot>`;
+}
+
+/* ---------- TAB 2 ---------- */
+function renderLP(){
+  const pctPlan=L.tot.u/L.plan_tot*100, aov=L.tot.n/L.tot.o;
+  const kp=[
+    {h:'Total Units',v:num(L.tot.u),s:'vs '+num(L.plan_tot)+' plan '+badge(L.tot.u,L.plan_tot)},
+    {h:'Net Sales',v:usd(L.tot.n),s:num(L.tot.o)+' orders'},
+    {h:'% to Plan',v:pct(pctPlan),s:'cumulative Jun 17–18'},
+    {h:'Avg Order Value',v:'$'+aov.toFixed(2),s:(L.tot.u/L.tot.o).toFixed(2)+' units/order'},
+  ];
+  $('#lpKpis').innerHTML=kp.map(k=>`<div class="card kpi accent"><h4>${k.h}</h4><div class="v">${k.v}</div><div class="s">${k.s}</div></div>`).join('');
+
+  // actual vs plan grouped
+  new Chart($('#actVsPlan'),{type:'bar',data:{labels:L.days.map(dlabel),
+    datasets:[
+     {label:'Actual units (US)',data:L.days.map(d=>L.day_tot[d].u),backgroundColor:C.gold},
+     {label:'Plan units (total)',data:L.days.map(d=>L.skus.reduce((a,s)=>a+s.plan[d],0)),backgroundColor:C.gray}
+    ]},options:{plugins:{legend:{position:'top'}},scales:{y:{beginAtZero:true,grid:{color:C.cream2}},x:{grid:{display:false}}}}});
+
+  // stacked by sku
+  new Chart($('#stackSku'),{type:'bar',data:{labels:L.days.map(dlabel),
+    datasets:L.skus.map(s=>({label:s.shade,data:L.days.map(d=>s.act[d].u),backgroundColor:SKU_COLORS[s.shade]}))},
+    options:{plugins:{legend:{position:'top'}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,grid:{color:C.cream2}}}}});
+
+  // cumulative table
+  let ct='';
+  for(const s of L.skus){const c=skuCum(s);
+    ct+=`<tr><td>${s.shade} <span style="color:${C.gray}">(${s.sku})</span></td><td>${num(c.u)}</td><td>${num(c.p)}</td><td>${badge(c.u,c.p)}</td><td>${usd(c.n)}</td></tr>`;}
+  $('#cumTable').innerHTML=`<thead><tr><th>SKU / Shade</th><th>Actual Units</th><th>Plan Units</th><th>% to Goal</th><th>Net Sales</th></tr></thead><tbody>${ct}</tbody>`+
+    `<tfoot><tr><td>Total</td><td>${num(L.tot.u)}</td><td>${num(L.plan_tot)}</td><td>${badge(L.tot.u,L.plan_tot)}</td><td>${usd(L.tot.n)}</td></tr></tfoot>`;
+
+  // daily breakdown
+  let dt='';
+  for(const d of L.days){
+    const plan=L.skus.reduce((a,s)=>a+s.plan[d],0);
+    const t=L.day_tot[d];
+    const partial=d==='2026-06-18'?' <span class="partial">(partial)</span>':'';
+    dt+=`<tr><td>${dlabel(d)}${partial}</td><td>${num(t.u)}</td><td>${num(plan)}</td><td>${badge(t.u,plan)}</td><td>${usd(t.n)}</td><td>${num(t.o)}</td></tr>`;
+  }
+  $('#dailyTable').innerHTML=`<thead><tr><th>Date</th><th>Units</th><th>Plan</th><th>% to Goal</th><th>Net Sales</th><th>Orders</th></tr></thead><tbody>${dt}</tbody>`+
+    `<tfoot><tr><td>Total</td><td>${num(L.tot.u)}</td><td>${num(L.plan_tot)}</td><td>${badge(L.tot.u,L.plan_tot)}</td><td>${usd(L.tot.n)}</td><td>${num(L.tot.o)}</td></tr></tfoot>`;
+
+  const foot='Source: Snowflake DAASITY_DB.DRP.ORDER_LINE_REVENUE. Scope: US store (thrive-causemetics) only, Jun 17–18, 2026 (Jun 19 excluded). Jun 18 is partial — warehouse data ends ~3 AM. Plan = "SKU Launch Day Forecast" Plan Units (total US+CA; US/CA split not populated in source), so US-only % to goal is conservative. Net sales in USD.';
+  $('#footLaunch').textContent=foot; $('#footLaunch2').textContent=foot;
+}
+
+/* ---------- TAB 3 ---------- */
+function renderEye(){
+  const prog=E.ytd/E.goal*100;
+  $('#eoyBanner').innerHTML=`<div class="lab">EOY 2026 Goal — Eye Category Net Sales <span class="pill">computed baseline</span></div>
+    <div class="big">${usdK(E.ytd)} <span style="font-size:16px;color:#d7cfc4;font-weight:400">of ${usdK(E.goal)} target</span></div>
+    <div class="bar"><div style="width:${Math.min(prog,100).toFixed(1)}%"></div></div>
+    <div class="sub"><b style="color:#fff">${pct(prog)}</b> to pace · YTD Jan 1–Jun 18, 2026 (US + CA). Baseline = Mar–May 2026 avg monthly net sales (${usdK(E.base_avg)}) × 12. No official EOY goal supplied; replace when available.</div>`;
+
+  const MLAB={'2026-01':'Jan','2026-02':'Feb','2026-03':'Mar','2026-04':'Apr','2026-05':'May','2026-06':'Jun*'};
+  // monthly stacked
+  new Chart($('#monthStack'),{type:'bar',data:{labels:E.months.map(m=>MLAB[m]),
+    datasets:E.FR.map(fr=>({label:fr,data:E.months.map(m=>E.monthly[m][fr]),backgroundColor:FR_COLORS[fr]}))},
+    options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label+': '+usdK(c.raw)}}},
+      scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,grid:{color:C.cream2},ticks:{callback:v=>usdK(v)}}}}});
+  $('#frLegend').innerHTML=E.FR.map(fr=>`<span><i style="background:${FR_COLORS[fr]}"></i>${fr}</span>`).join('');
+
+  // weekly line last 10
+  const wlast=E.weeks.slice(-10);
+  const wl=d=>{const x=d.slice(5).split('-');return 'Wk '+x[1]+'/'+x[0];};
+  new Chart($('#weekLine'),{type:'line',data:{labels:wlast.map(wl),
+    datasets:[{label:'Eye net sales',data:wlast.map(w=>E.weekly_total[w]),borderColor:C.gold,
+      backgroundColor:'rgba(196,168,130,.15)',fill:true,tension:.3,borderWidth:3,
+      pointRadius:wlast.map((w,i)=>i===wlast.length-1?6:4),
+      pointBackgroundColor:wlast.map((w,i)=>i===wlast.length-1?C.orange:C.rose)}]},
+    options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>usdK(c.raw)}}},
+      scales:{y:{beginAtZero:true,grid:{color:C.cream2},ticks:{callback:v=>usdK(v)}},x:{grid:{display:false}}}}});
+
+  renderWoW('#wowTable2');
+
+  // MoM table
+  let mr='';
+  for(const fr of E.FR){const m=E.monthly['2026-05'][fr],a=E.monthly['2026-04'][fr];const ch=a?((m/a-1)*100):0;
+    mr+=`<tr><td>${fr}</td><td>${usdK(m)}</td><td>${usdK(a)}</td><td class="${ch>=0?'up':'down'}">${ch>=0?'+':''}${ch.toFixed(1)}%</td></tr>`;}
+  const tm=E.mtot['2026-05'],ta=E.mtot['2026-04'];const tch=(tm/ta-1)*100;
+  $('#momTable').innerHTML=`<thead><tr><th>Franchise</th><th>May</th><th>Apr</th><th>MoM</th></tr></thead><tbody>${mr}</tbody>`+
+    `<tfoot><tr><td>Total</td><td>${usdK(tm)}</td><td>${usdK(ta)}</td><td class="${tch>=0?'up':'down'}">${tch>=0?'+':''}${tch.toFixed(1)}%</td></tr></tfoot>`;
+
+  // monthly breakdown table with MoM%
+  let head='<thead><tr><th>Month</th>'+E.FR.map(f=>`<th>${f.replace('Brilliant Eye Brightener','BEB').replace('Under-Eye Brightener','Under-Eye').replace('Eyeshadow & Tools','Eyeshadow')}</th>`).join('')+'<th>Total</th><th>MoM %</th></tr></thead>';
+  let body='';
+  E.months.forEach((m,i)=>{
+    const prevM=i>0?E.months[i-1]:null;
+    const tot=E.mtot[m];
+    const ch=prevM?((tot/E.mtot[prevM]-1)*100):null;
+    const chc=ch===null?'':(ch>=0?'up':'down');
+    body+=`<tr><td>${MLAB[m]}</td>`+E.FR.map(f=>`<td>${usdK(E.monthly[m][f])}</td>`).join('')+
+      `<td><b>${usdK(tot)}</b></td><td class="${chc}">${ch===null?'—':((ch>=0?'+':'')+ch.toFixed(1)+'%')}</td></tr>`;
+  });
+  $('#monthTable').innerHTML=head+'<tbody>'+body+'</tbody>';
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active'); document.getElementById(t.dataset.t).classList.add('active');
+}));
+
+renderHL(); renderLP(); renderEye();
+</script>
+</body>
+</html>
